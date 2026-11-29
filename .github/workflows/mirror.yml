@@ -1,0 +1,68 @@
+name: Mirror Tor Browser
+
+on:
+  schedule:
+    # 每 6 小时检查一次上游最新版（UTC）
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "哈希一致也强制重建 Release"
+        type: boolean
+        default: false
+      include_optional:
+        description: "额外镜像 x86_64 / aarch64 版本"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-tor-browser
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Offline self-test (通配符解析)
+        run: python3 tests/test_plan.py
+
+      - name: Sync release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          extra=""
+          if [ "${{ inputs.include_optional }}" = "true" ]; then extra="--include-optional"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then extra="$extra --force"; fi
+          python3 scripts/mirror.py --repo "$GITHUB_REPOSITORY" $extra
+
+      - name: Commit version manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/versions.json
+          if git diff --cached --quiet; then
+            echo "versions.json 无变化"
+          else
+            git commit -m "chore: update versions.json"
+            git push
+          fi
