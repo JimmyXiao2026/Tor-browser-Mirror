@@ -30,12 +30,20 @@ _VERSION_DIR_RE = re.compile(r"^https://dist\.torproject\.org/torbrowser/([^/]+)
 _STABLE_RE = re.compile(r"\d+(?:\.\d+)+")
 
 # 通配符模板：* 会被替换成捕获组，所有捕获组必须等于同一个版本号
+# 顺序 = Release 里的展示顺序；config.ini 的 [files] 决定哪些真的会下载
 TARGETS: dict[str, dict[str, str]] = {
     "linux-x86_64": {
         "os": "linux",
         "arch": "x86_64",
         "label": "Linux x86_64 (tar.xz)",
         "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-linux-x86_64-*.tar.xz",
+        "ext": ".tar.xz",
+    },
+    "linux-aarch64": {
+        "os": "linux",
+        "arch": "aarch64",
+        "label": "Linux aarch64 (tar.xz)",
+        "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-linux-aarch64-*.tar.xz",
         "ext": ".tar.xz",
     },
     "macos": {
@@ -52,6 +60,13 @@ TARGETS: dict[str, dict[str, str]] = {
         "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-windows-i686-portable-*.exe",
         "ext": ".exe",
     },
+    "windows-x86_64": {
+        "os": "windows",
+        "arch": "x86_64",
+        "label": "Windows x86_64 portable (exe)",
+        "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-windows-x86_64-portable-*.exe",
+        "ext": ".exe",
+    },
     "android-aarch64": {
         "os": "android",
         "arch": "aarch64",
@@ -65,22 +80,6 @@ TARGETS: dict[str, dict[str, str]] = {
         "label": "Android armv7 (apk)",
         "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-android-armv7-*.apk",
         "ext": ".apk",
-    },
-    "windows-x86_64": {
-        "os": "windows",
-        "arch": "x86_64",
-        "label": "Windows x86_64 portable (exe)",
-        "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-windows-x86_64-portable-*.exe",
-        "ext": ".exe",
-        "optional": "true",
-    },
-    "linux-aarch64": {
-        "os": "linux",
-        "arch": "aarch64",
-        "label": "Linux aarch64 (tar.xz)",
-        "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-linux-aarch64-*.tar.xz",
-        "ext": ".tar.xz",
-        "optional": "true",
     },
 }
 
@@ -152,26 +151,31 @@ def match_wildcard(links: list[str], pattern: str, version: str) -> str | None:
     return None
 
 
-def build_plan(links: list[str], include_optional: bool = False) -> Plan:
-    """选出能凑齐必选包的最高稳定版本；否则返回缺项，供上层报错。"""
+def build_plan(links: list[str], keys: list[str] | None = None) -> Plan:
+    """按要镜像的平台列表，选出能凑齐它们的最高稳定版本；缺包时返回缺项供上层报错。
+
+    keys 来自 config.ini 的 [files]；不传就是 TARGETS 里的全部平台。
+    """
     candidates = stable_versions(links)
     if not candidates:
         raise ValueError("页面里没有找到任何稳定版直链，页面结构可能变了")
 
-    wanted = {
-        key: spec
-        for key, spec in TARGETS.items()
-        if include_optional or spec.get("optional") != "true"
-    }
+    if keys is None:
+        keys = list(TARGETS)
+    unknown = [key for key in keys if key not in TARGETS]
+    if unknown:
+        raise ValueError(f"未知的平台键：{', '.join(unknown)}")
+    if not keys:
+        raise ValueError("没有要镜像的平台")
 
     last: Plan | None = None
     for version in candidates:
         plan = Plan(version=version)
-        for key, spec in wanted.items():
+        for key in keys:
+            spec = TARGETS[key]
             url = match_wildcard(links, spec["pattern"], version)
             if not url:
-                if spec.get("optional") != "true":
-                    plan.missing.append(key)
+                plan.missing.append(key)
                 continue
             plan.items.append(
                 Item(
@@ -185,11 +189,12 @@ def build_plan(links: list[str], include_optional: bool = False) -> Plan:
                 )
             )
         if not plan.missing:
-            plan.items.sort(key=lambda item: list(wanted).index(item.key))
+            plan.items.sort(key=lambda item: keys.index(item.key))
             return plan
         last = plan
 
     assert last is not None
     raise ValueError(
-        f"{last.version} 缺少必选包：{', '.join(last.missing)}（官方页面可能只更新了部分平台）"
+        f"{last.version} 缺少这些包：{', '.join(last.missing)}（官方页面可能只更新了部分平台，"
+        "或者在 config.ini 的 [files] 里关掉对应的项）"
     )

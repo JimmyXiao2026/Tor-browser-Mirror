@@ -1,23 +1,22 @@
 name: Mirror Tor Browser
 
+# 定时策略不写在 cron 里：每小时唤醒一次，由 config.ini 的 [schedule] 决定这次是否执行。
+# 这样 fork 之后只改 config.ini，不用动 workflow 文件。
 on:
   schedule:
-    # 每 6 小时检查一次上游最新版（UTC）
-    - cron: "23 */6 * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
       force:
         description: "哈希一致也强制重建 Release"
         type: boolean
         default: false
-      include_optional:
-        description: "额外镜像 x86_64 / aarch64 版本"
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths:
       - "scripts/**"
+      - "tests/**"
+      - "config.ini"
       - ".github/workflows/**"
 
 permissions:
@@ -30,7 +29,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -42,20 +41,26 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 判断是否到执行时段
+        id: gate
+        run: python3 scripts/schedule.py
+
       - name: Offline self-test (通配符解析)
+        if: steps.gate.outputs.should_run == 'true'
         run: python3 tests/test_plan.py
 
       - name: Sync release
+        if: steps.gate.outputs.should_run == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
           extra=""
-          if [ "${{ inputs.include_optional }}" = "true" ]; then extra="--include-optional"; fi
-          if [ "${{ inputs.force }}" = "true" ]; then extra="$extra --force"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then extra="--force"; fi
           python3 scripts/mirror.py --repo "$GITHUB_REPOSITORY" $extra
 
       - name: Commit version manifest
+        if: steps.gate.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

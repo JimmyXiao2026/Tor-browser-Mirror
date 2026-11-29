@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""把 Tor Browser 最新稳定版的 5 个官方安装包镜像到 GitHub Release。
+"""把 Tor Browser 最新稳定版的官方安装包镜像到 GitHub Release。
 
+镜像哪些包、多久跑一次，都读项目根目录的 config.ini（scripts/config.py）。
 流程：
 1. 抓官方下载页，用通配符解析出最新稳定版与各平台直链（scripts/plan.py）；
 2. 下载到运行主机，边下边算 sha256 / 大小；
@@ -39,6 +40,7 @@ from plan import (  # noqa: E402
     build_plan,
     extract_links,
 )
+from config import DEFAULT_CONFIG_PATH, load_config  # noqa: E402
 
 UA = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -401,10 +403,10 @@ def main() -> int:
     parser.add_argument("--workdir", default="downloads", help="下载目录")
     parser.add_argument("--manifest", default="data/versions.json")
     parser.add_argument("--dry-run", action="store_true", help="只解析+下载+比对，不写 Release")
-    parser.add_argument("--include-optional", action="store_true", help="额外镜像 x86_64/aarch64")
     parser.add_argument("--force", action="store_true", help="哈希一致也重建 Release")
     parser.add_argument("--strict-checksums", action="store_true",
-                        help="与官方 sha256sums.txt 不符时直接失败（默认只警告）")
+                        help="与官方 sha256sums.txt 不符时直接失败（覆盖 config.ini 里的设置）")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="配置文件路径")
     parser.add_argument("--local-html", nargs="*", help="本地 HTML 文件（离线自测用）")
     args = parser.parse_args()
 
@@ -412,6 +414,15 @@ def main() -> int:
         raise SystemExit("缺少 repo：用 --repo 或环境变量 GITHUB_REPOSITORY 指定")
 
     log(f"仓库：{args.repo}")
+
+    cfg = load_config(args.config)
+    log(f"配置：{cfg.path if cfg.path and cfg.path.exists() else '(未找到，使用默认值)'}")
+    log(f"  镜像平台：{', '.join(cfg.files)}")
+    log(f"  调度：{cfg.schedule.mode}"
+        + (f" 每天 {cfg.schedule.daily_hour} 点" if cfg.schedule.mode == "daily"
+           else f" 从 {cfg.schedule.start_hour} 点起每 {cfg.schedule.interval_hours} 小时")
+        + f"（{cfg.schedule.timezone_name}）")
+    strict = args.strict_checksums or cfg.strict_checksums
 
     # 1) 解析直链
     if args.local_html:
@@ -425,14 +436,14 @@ def main() -> int:
         if not links:
             links = fetch_links_from_index()
 
-    plan = build_plan(links, include_optional=args.include_optional)
+    plan = build_plan(links, keys=cfg.files)
     log(f"上游最新稳定版：{plan.version}，需镜像 {len(plan.items)} 个文件")
     for item in plan.items:
         log(f"  {item.label}: {item.url}")
 
     # 2) 下载 + 哈希
     workdir = Path(args.workdir)
-    collect(plan.items, workdir, plan.version, strict=args.strict_checksums)
+    collect(plan.items, workdir, plan.version, strict=strict)
     for item in plan.items:
         item.path = workdir / item.name  # type: ignore[attr-defined]
 

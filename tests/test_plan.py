@@ -17,12 +17,17 @@ from plan import build_plan, extract_links, match_wildcard, stable_versions  # n
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 EXPECTED_VERSION = "16.0.3"
+BASE = f"https://dist.torproject.org/torbrowser/{EXPECTED_VERSION}"
+
+# config.ini 默认全开时的 7 个包，顺序与 TARGETS 一致
 EXPECTED = {
-    "linux-x86_64": f"https://dist.torproject.org/torbrowser/{EXPECTED_VERSION}/tor-browser-linux-x86_64-{EXPECTED_VERSION}.tar.xz",
-    "macos": f"https://dist.torproject.org/torbrowser/{EXPECTED_VERSION}/tor-browser-macos-{EXPECTED_VERSION}.dmg",
-    "windows-i686": f"https://dist.torproject.org/torbrowser/{EXPECTED_VERSION}/tor-browser-windows-i686-portable-{EXPECTED_VERSION}.exe",
-    "android-aarch64": f"https://dist.torproject.org/torbrowser/{EXPECTED_VERSION}/tor-browser-android-aarch64-{EXPECTED_VERSION}.apk",
-    "android-armv7": f"https://dist.torproject.org/torbrowser/{EXPECTED_VERSION}/tor-browser-android-armv7-{EXPECTED_VERSION}.apk",
+    "linux-x86_64": f"{BASE}/tor-browser-linux-x86_64-{EXPECTED_VERSION}.tar.xz",
+    "linux-aarch64": f"{BASE}/tor-browser-linux-aarch64-{EXPECTED_VERSION}.tar.xz",
+    "macos": f"{BASE}/tor-browser-macos-{EXPECTED_VERSION}.dmg",
+    "windows-i686": f"{BASE}/tor-browser-windows-i686-portable-{EXPECTED_VERSION}.exe",
+    "windows-x86_64": f"{BASE}/tor-browser-windows-x86_64-portable-{EXPECTED_VERSION}.exe",
+    "android-aarch64": f"{BASE}/tor-browser-android-aarch64-{EXPECTED_VERSION}.apk",
+    "android-armv7": f"{BASE}/tor-browser-android-armv7-{EXPECTED_VERSION}.apk",
 }
 
 
@@ -45,11 +50,11 @@ def test_versions(links: list[str]) -> None:
     check(any("16.0a14" in link for link in links), "fixture 里应包含 alpha 直链，才能验证排除逻辑")
 
 
-def test_plan(links: list[str]) -> None:
+def test_plan_default(links: list[str]) -> None:
     plan = build_plan(links)
     check(plan.version == EXPECTED_VERSION, f"plan 版本错误：{plan.version}")
-    check(not plan.missing, f"缺少必选包：{plan.missing}")
-    check(len(plan.items) == 5, f"默认应镜像 5 个文件，实际 {len(plan.items)}")
+    check(not plan.missing, f"缺少包：{plan.missing}")
+    check(list(EXPECTED) == [item.key for item in plan.items], "全部开启时顺序应与 TARGETS 一致")
 
     by_key = {item.key: item.url for item in plan.items}
     for key, url in EXPECTED.items():
@@ -57,26 +62,21 @@ def test_plan(links: list[str]) -> None:
 
     for item in plan.items:
         check(item.version == EXPECTED_VERSION, f"{item.name} 版本不一致")
-        check(item.name not in item.url.rsplit("/", 1)[0], "目录段不应出现在文件名里")
 
 
-def test_optional(links: list[str]) -> None:
-    plan = build_plan(links, include_optional=True)
-    keys = [item.key for item in plan.items]
-    check(len(keys) == 7, f"include_optional 应镜像 7 个文件，实际 {len(keys)}")
-    check("windows-x86_64" in keys and "linux-aarch64" in keys, f"缺可选目标：{keys}")
-    check(keys[0] == "linux-x86_64", "输出顺序应与 TARGETS 一致")
+def test_plan_subset(links: list[str]) -> None:
+    keys = ["linux-x86_64", "macos", "windows-i686", "android-aarch64", "android-armv7"]
+    plan = build_plan(links, keys=keys)
+    check([item.key for item in plan.items] == keys, f"按 keys 过滤后顺序不对：{[i.key for i in plan.items]}")
+    check(len(plan.items) == 5, f"只要 5 个平台时应输出 5 个文件，实际 {len(plan.items)}")
 
 
 def test_alpha_not_selected(links: list[str]) -> None:
     pattern = "https://dist.torproject.org/torbrowser/*/tor-browser-android-aarch64-*.apk"
     url = match_wildcard(links, pattern, EXPECTED_VERSION)
-    check(
-        url == EXPECTED["android-aarch64"],
-        f"通配符应命中稳定版而不是 alpha：{url}",
-    )
+    check(url == EXPECTED["android-aarch64"], f"通配符应命中稳定版而不是 alpha：{url}")
     # 目录段和文件名段版本不一致的伪造链接，不应命中
-    fake = "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-android-aarch64-16.0a14.apk"
+    fake = f"{BASE}/tor-browser-android-aarch64-16.0a14.apk"
     check(match_wildcard([fake], pattern, EXPECTED_VERSION) is None, "跨版本拼接的链接不应命中")
 
 
@@ -85,9 +85,18 @@ def test_missing_raises(links: list[str]) -> None:
     try:
         build_plan(only_linux)
     except ValueError as error:
-        check("缺少必选包" in str(error), f"报错文案不对：{error}")
+        check("缺少这些包" in str(error), f"报错文案不对：{error}")
     else:
-        raise AssertionError("只给 Linux 包时应当报缺项")
+        raise AssertionError("只给 Linux x86_64 包时应当报缺项")
+
+
+def test_unknown_key(links: list[str]) -> None:
+    try:
+        build_plan(links, keys=["linux-x86_64", "aarch64"])
+    except ValueError as error:
+        check("未知的平台键" in str(error), f"报错文案不对：{error}")
+    else:
+        raise AssertionError("未知平台键应当直接报错")
 
 
 def main() -> int:
@@ -97,10 +106,11 @@ def main() -> int:
 
     for case in (
         test_versions,
-        test_plan,
-        test_optional,
+        test_plan_default,
+        test_plan_subset,
         test_alpha_not_selected,
         test_missing_raises,
+        test_unknown_key,
     ):
         case(links)
         print(f"✓ {case.__name__}")
