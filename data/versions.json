@@ -99,6 +99,19 @@
       "checksum_match": false,
       "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-android-armv7-16.0.3.apk",
       "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-android-armv7-16.0.3.apk"
+    },
+    {
+      "key": "android-x86_64",
+      "os": "android",
+      "arch": "x86_64",
+      "label": "Android x86_64 (apk)",
+      "filename": "tor-browser-android-x86_64-16.0.3.apk",
+      "size": 116058386,
+      "sha256": "392b0fe0a761ccec934e3a3e7311b0da7afad5f1375cb2b32e258d790c603a62",
+      "official_sha256": "",
+      "checksum_match": false,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-android-x86_64-16.0.3.apk",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-android-x86_64-16.0.3.apk"
     }
   ]
 }
