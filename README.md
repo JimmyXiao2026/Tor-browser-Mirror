@@ -115,8 +115,9 @@ gh workflow run mirror.yml -f force=true
 
 ## 已知现象：官方 sha256sums.txt 会滞后
 
-16.0.3 上，`tor-browser-macos-16.0.3.dmg` 与 `tor-browser-windows-i686-portable-16.0.3.exe` 的实际哈希和官方
-`sha256sums.txt` 里记录的不一样。同一地址多次独立下载得到的是**稳定一致的哈希**，说明是上游在发布后换了包
+16.0.3 上，`tor-browser-macos-16.0.3.dmg`、`tor-browser-windows-i686-portable-16.0.3.exe`、
+`tor-browser-windows-x86_64-portable-16.0.3.exe` 的实际哈希和官方 `sha256sums.txt` 里记录的不一样
+（其余 5 个包都对得上）。同一地址多次独立下载得到的是**稳定一致的哈希**，说明是上游在发布后换了包
 （Tor 历史上重新签名过 macOS 安装包），清单没跟着更新。
 
 处理方式：默认只警告、不阻断，并在 Release 说明里把「官方清单值 / 实际文件值」并排列出来。
