@@ -367,6 +367,7 @@ def write_manifest(plan: Plan, items: list[Item], repo: str, path: Path) -> None
     data = {
         "version": plan.version,
         "tag": plan.version,
+        "repository": repo,
         "updated_at": updated_at,
         "release_url": f"https://github.com/{repo}/releases/tag/{plan.version}",
         "upstream": {

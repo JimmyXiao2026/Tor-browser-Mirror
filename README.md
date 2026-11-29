@@ -23,6 +23,7 @@
 
 下载地址：`https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/{版本}/{文件名}`，
 也可以直接用 [data/versions.json](data/versions.json)（含文件名、大小、sha256、镜像直链）。
+想要图形界面就去下载站：<https://03456789.xyz/Tor-browser-Mirror/>。
 
 ## 配置：只改 config.ini
 
@@ -88,12 +89,25 @@ https://dist.torproject.org/torbrowser/16.0.3/tor-browser-linux-x86_64-16.0.3.ta
 5. 全一致 → 什么都不做，只确认 `data/versions.json`（内容不变就不提交，避免空提交刷屏）；
 6. 有差异 → 版本变了就新建 Release（先 draft，资产传完再发布并设为 latest）；同版本但内容变了就覆盖对应资产、更新说明。
 
+## 下载站（GitHub Pages）
+
+`page` 分支上放着一个静态下载站，地址 <https://03456789.xyz/Tor-browser-Mirror/>，仿 Tor 官网的紫色风格，
+所有下载按钮都指向本仓库 Release 的真实直链，不经过第三方跳转。
+
+- 页面由 `scripts/site.py` 读 `data/versions.json` 生成，模板在 `site/template.html`，样式脚本在 `site/assets/`；
+- 每次同步结束后，workflow 会把生成的 `index.html`、`assets/`、`data/versions.json`、`.nojekyll`
+  推到 `page` 分支（只覆盖这几项，不动分支里的其它文件；内容无变化就跳过）；
+- 本地想看效果：`python3 scripts/site.py --out site-dist`，再打开 `site-dist/index.html`；
+- fork 之后仓库名变了，页面里的 GitHub / Release 链接会自动跟着 `versions.json` 里的 `release_url` 走，
+  只要把 Pages 指到自己的 `page` 分支、改成自己的域名就行。
+
 ## 手动运行
 
 ```bash
-# 离线自测：通配符解析 + config 解析/调度判定（不联网）
+# 离线自测：通配符解析 + config 解析/调度判定 + 站点生成（不联网）
 python3 tests/test_plan.py
 python3 tests/test_config.py
+python3 tests/test_site.py
 
 # 只看这次该不该跑
 GITHUB_EVENT_NAME=schedule python3 scripts/schedule.py
@@ -115,9 +129,11 @@ gh workflow run mirror.yml -f force=true
 
 ## 已知现象：官方 sha256sums.txt 会滞后
 
-16.0.3 上，`tor-browser-macos-16.0.3.dmg`、`tor-browser-windows-i686-portable-16.0.3.exe`、
-`tor-browser-windows-x86_64-portable-16.0.3.exe` 的实际哈希和官方 `sha256sums.txt` 里记录的不一样
-（其余 5 个包都对得上）。同一地址多次独立下载得到的是**稳定一致的哈希**，说明是上游在发布后换了包
+16.0.3 上，官方 `sha256sums.txt` 只覆盖 5 个桌面安装包，其中
+`tor-browser-macos-16.0.3.dmg`、`tor-browser-windows-i686-portable-16.0.3.exe`、
+`tor-browser-windows-x86_64-portable-16.0.3.exe` 的实际哈希和清单里记录的不一样
+（2 个 Linux 包对得上）。三个 APK 根本不在 `sha256sums.txt` 里，无法交叉核对。
+同一地址多次独立下载得到的是**稳定一致的哈希**，说明是上游在发布后换了包
 （Tor 历史上重新签名过 macOS 安装包），清单没跟着更新。
 
 处理方式：默认只警告、不阻断，并在 Release 说明里把「官方清单值 / 实际文件值」并排列出来。

@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "site/**"
       - "tests/**"
       - "config.ini"
       - ".github/workflows/**"
@@ -47,7 +48,10 @@ jobs:
 
       - name: Offline self-test (通配符解析)
         if: steps.gate.outputs.should_run == 'true'
-        run: python3 tests/test_plan.py
+        run: |
+          python3 tests/test_plan.py
+          python3 tests/test_config.py
+          python3 tests/test_site.py
 
       - name: Sync release
         if: steps.gate.outputs.should_run == 'true'
@@ -70,4 +74,30 @@ jobs:
           else
             git commit -m "chore: update versions.json"
             git push
+          fi
+
+      - name: Publish site to page branch
+        if: steps.gate.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          python3 scripts/site.py --out "$RUNNER_TEMP/site-dist"
+          git clone --quiet --depth 1 --branch page \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "$RUNNER_TEMP/page"
+          cd "$RUNNER_TEMP/page"
+          mkdir -p assets data
+          cp -f "$RUNNER_TEMP/site-dist/index.html" index.html
+          cp -f "$RUNNER_TEMP/site-dist/.nojekyll" .nojekyll
+          cp -rf "$RUNNER_TEMP/site-dist/assets/." assets/
+          cp -f "$RUNNER_TEMP/site-dist/data/versions.json" data/versions.json
+          git add -A index.html .nojekyll assets data/versions.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "站点内容无变化，跳过"
+          else
+            git commit -m "chore: publish site ${GITHUB_SHA:0:7}"
+            git push origin page
           fi
