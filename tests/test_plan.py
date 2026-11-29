@@ -19,7 +19,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 EXPECTED_VERSION = "16.0.3"
 BASE = f"https://dist.torproject.org/torbrowser/{EXPECTED_VERSION}"
 
-# config.ini 默认全开时的 7 个包，顺序与 TARGETS 一致
+# config.ini 默认全开时的 8 个包，顺序与 TARGETS 一致
 EXPECTED = {
     "linux-x86_64": f"{BASE}/tor-browser-linux-x86_64-{EXPECTED_VERSION}.tar.xz",
     "linux-aarch64": f"{BASE}/tor-browser-linux-aarch64-{EXPECTED_VERSION}.tar.xz",
@@ -28,6 +28,7 @@ EXPECTED = {
     "windows-x86_64": f"{BASE}/tor-browser-windows-x86_64-portable-{EXPECTED_VERSION}.exe",
     "android-aarch64": f"{BASE}/tor-browser-android-aarch64-{EXPECTED_VERSION}.apk",
     "android-armv7": f"{BASE}/tor-browser-android-armv7-{EXPECTED_VERSION}.apk",
+    "android-x86_64": f"{BASE}/tor-browser-android-x86_64-{EXPECTED_VERSION}.apk",
 }
 
 

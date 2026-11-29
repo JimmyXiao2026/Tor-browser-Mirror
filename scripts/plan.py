@@ -81,6 +81,13 @@ TARGETS: dict[str, dict[str, str]] = {
         "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-android-armv7-*.apk",
         "ext": ".apk",
     },
+    "android-x86_64": {
+        "os": "android",
+        "arch": "x86_64",
+        "label": "Android x86_64 (apk)",
+        "pattern": "https://dist.torproject.org/torbrowser/*/tor-browser-android-x86_64-*.apk",
+        "ext": ".apk",
+    },
 }
 
 

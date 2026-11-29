@@ -24,6 +24,7 @@ FILES = {
     "windows_x86_64": "windows-x86_64",
     "android_aarch64": "android-aarch64",
     "android_armv7": "android-armv7",
+    "android_x86_64": "android-x86_64",
 }
 
 _TRUE = {"1", "yes", "true", "on", "y"}

@@ -32,7 +32,7 @@ def write_config(text: str) -> Path:
 def test_repo_config_defaults() -> None:
     """仓库里的 config.ini 必须能被正常解析。"""
     config = load_config(ROOT / "config.ini")
-    check(set(config.files) == set(FILES.values()), f"默认应全开 7 个平台，实际 {config.files}")
+    check(set(config.files) == set(FILES.values()), f"默认应全开 8 个平台，实际 {config.files}")
     check(config.schedule.mode in {"daily", "interval"}, f"mode 异常：{config.schedule.mode}")
     check(config.schedule.timezone_name == "Asia/Shanghai", f"默认时区异常：{config.schedule.timezone_name}")
 

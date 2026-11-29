@@ -19,6 +19,7 @@
 | Windows x86_64 | `tor-browser-windows-x86_64-portable-{版本}.exe` | `windows_x86_64` |
 | Android aarch64 | `tor-browser-android-aarch64-{版本}.apk` | `android_aarch64` |
 | Android armv7 | `tor-browser-android-armv7-{版本}.apk` | `android_armv7` |
+| Android x86_64 | `tor-browser-android-x86_64-{版本}.apk` | `android_x86_64` |
 
 下载地址：`https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/{版本}/{文件名}`，
 也可以直接用 [data/versions.json](data/versions.json)（含文件名、大小、sha256、镜像直链）。
@@ -43,6 +44,7 @@ windows_i686 = yes
 windows_x86_64 = yes
 android_aarch64 = yes
 android_armv7 = yes
+android_x86_64 = yes
 
 [mirror]
 strict_checksums = no
