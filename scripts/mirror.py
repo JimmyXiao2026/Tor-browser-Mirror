@@ -154,24 +154,30 @@ def download(item: Item, dest: Path) -> None:
     log(f"  ✓ {human_size(dest.stat().st_size)}，{time.time() - started:.1f}s")
 
 
-def official_checksums(version: str) -> dict[str, str]:
-    """官方 sha256sums.txt（best effort，拿不到就跳过交叉校验）。"""
+def fetch_checksums_raw(version: str) -> str:
+    """官方 sha256sums.txt 原文（best effort，拿不到就返回空串）。"""
     url = f"https://dist.torproject.org/torbrowser/{version}/sha256sums.txt"
     try:
-        text = http_get(url, retries=2)
+        return http_get(url, retries=2)
     except Exception as exc:  # noqa: BLE001
         log(f"  （官方 sha256sums.txt 不可用：{exc}，跳过交叉校验）")
-        return {}
+        return ""
+
+
+def parse_checksums(text: str) -> dict[str, str]:
     checksums: dict[str, str] = {}
     for line in text.splitlines():
         parts = line.split()
         if len(parts) == 2 and len(parts[0]) == 64:
-            checksums[parts[1].lstrip("*")] = parts[0].lower()
+            checksums[parts[1].lstrip("*").lstrip("./")] = parts[0].lower()
     return checksums
 
 
 def collect(items: list[Item], workdir: Path, version: str) -> None:
-    official = official_checksums(version)
+    raw = fetch_checksums_raw(version)
+    official = parse_checksums(raw)
+    if official:
+        log(f"  官方 sha256sums.txt 共 {len(official)} 条")
     for item in items:
         dest = workdir / item.name
         if dest.exists() and dest.stat().st_size > 0:
@@ -183,12 +189,17 @@ def collect(items: list[Item], workdir: Path, version: str) -> None:
         log(f"  sha256 {item.sha256}")
         expected = official.get(item.name)
         if expected and expected != item.sha256:
+            log("  官方 sha256sums.txt 原文如下，便于比对：")
+            for line in raw.splitlines():
+                log(f"    {line}")
             raise RuntimeError(
                 f"{item.name} 与官方 sha256sums.txt 不符：\n"
                 f"  期望 {expected}\n  实际 {item.sha256}"
             )
         if expected:
             log("  ✓ 与官方 sha256sums.txt 一致")
+        elif official:
+            log(f"  （官方清单里没有 {item.name}，跳过该校验）")
 
 
 # ---------------------------------------------------------------- GitHub API
