@@ -48,7 +48,7 @@ https://dist.torproject.org/torbrowser/16.0.3/tor-browser-linux-x86_64-16.0.3.ta
 
 1. 解析官方页面，得出最新稳定版和 5 条直链；
 2. 用 `curl` 把 5 个文件下载到 Runner，边下边算 sha256；
-3. 顺手拉官方 `sha256sums.txt` 交叉校验（拿不到就跳过，不会因此中断）；
+3. 顺手拉官方 `sha256sums.txt` 交叉校验：一致就记一笔；对不上时只警告不阻断（Tor 曾重新签名 macOS 安装包，清单会滞后于实际文件），并在 Release 说明里列出两边的哈希，方便自己核对。要严格失败就加 `--strict-checksums`；
 4. 读仓库**最新 Release** 的资产：GitHub 会给每个资产记录 `sha256:` digest，逐个比对版本号、文件名、哈希、大小；
 5. 全一致 → 什么都不做，只确认 `data/versions.json`（内容不变就不提交，避免空提交刷屏）；
 6. 有差异 → 版本变了就新建 Release（先 draft，资产传完再发布并设为 latest）；同版本但内容变了就覆盖对应资产、更新说明。

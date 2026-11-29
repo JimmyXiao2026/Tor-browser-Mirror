@@ -97,6 +97,8 @@ class Item:
     sha256: str = ""
     size: int = 0
     path: Path | None = None
+    official_sha256: str = ""
+    checksum: str = "unknown"  # match / mismatch / unknown
 
 
 @dataclass

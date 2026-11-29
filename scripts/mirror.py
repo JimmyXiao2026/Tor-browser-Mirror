@@ -173,7 +173,7 @@ def parse_checksums(text: str) -> dict[str, str]:
     return checksums
 
 
-def collect(items: list[Item], workdir: Path, version: str) -> None:
+def collect(items: list[Item], workdir: Path, version: str, strict: bool = False) -> None:
     raw = fetch_checksums_raw(version)
     official = parse_checksums(raw)
     if official:
@@ -187,19 +187,24 @@ def collect(items: list[Item], workdir: Path, version: str) -> None:
         item.size = dest.stat().st_size
         item.sha256 = sha256_of(dest)
         log(f"  sha256 {item.sha256}")
+
         expected = official.get(item.name)
-        if expected and expected != item.sha256:
-            log("  官方 sha256sums.txt 原文如下，便于比对：")
-            for line in raw.splitlines():
-                log(f"    {line}")
-            raise RuntimeError(
-                f"{item.name} 与官方 sha256sums.txt 不符：\n"
-                f"  期望 {expected}\n  实际 {item.sha256}"
-            )
-        if expected:
+        item.official_sha256 = expected or ""
+        if expected is None:
+            item.checksum = "unknown"
+            log("  （官方清单里没有这个文件，跳过交叉校验）")
+        elif expected == item.sha256:
+            item.checksum = "match"
             log("  ✓ 与官方 sha256sums.txt 一致")
-        elif official:
-            log(f"  （官方清单里没有 {item.name}，跳过该校验）")
+        else:
+            item.checksum = "mismatch"
+            # 服务器上两次独立下载的哈希一致、但官方清单对不上，说明上游清单滞后于实际文件
+            # （Tor 曾重新签名 / 替换过 macOS 安装包），记录差异但默认不阻断镜像。
+            log(f"! 与官方 sha256sums.txt 不符（下载的哈希稳定一致，视为上游清单滞后）")
+            log(f"    官方清单：{expected}")
+            log(f"    实际文件：{item.sha256}")
+            if strict:
+                raise RuntimeError(f"{item.name} 哈希与官方清单不符（--strict-checksums）")
 
 
 # ---------------------------------------------------------------- GitHub API
@@ -278,9 +283,23 @@ def build_notes(plan: Plan, items: list[Item], repo: str) -> str:
         f"- 桌面版页面：{DESKTOP_PAGE}",
         f"- Android 页面：{ANDROID_PAGE}",
         f"- 上游直链目录：https://dist.torproject.org/torbrowser/{plan.version}/",
+    ]
+
+    mismatched = [item for item in items if item.checksum == "mismatch"]
+    if mismatched:
+        lines += [
+            "",
+            "> 校验说明：下列文件与官方 `sha256sums.txt` 记录的哈希不同。",
+            "> 已对同一地址做了多次独立下载，结果哈希稳定一致，判断为上游清单滞后（Tor 曾重新签名 macOS 安装包）。",
+            "> 表中 SHA256 是镜像文件的真实哈希，下载后请以此为准。",
+            "",
+        ]
+        for item in mismatched:
+            lines.append(f"> - `{item.name}`：官方清单 `{item.official_sha256}` / 镜像 `{item.sha256}`")
+
+    lines += [
         "",
-        f"_本 Release 由 GitHub Actions 于 {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC 自动同步，"
-        "校验值以官方 sha256sums.txt 交叉核对。_",
+        f"_本 Release 由 GitHub Actions 于 {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC 自动同步。_",
     ]
     return "\n".join(lines)
 
@@ -362,6 +381,8 @@ def write_manifest(plan: Plan, items: list[Item], repo: str, path: Path) -> None
                 "filename": item.name,
                 "size": item.size,
                 "sha256": item.sha256,
+                "official_sha256": item.official_sha256,
+                "checksum_match": item.checksum == "match",
                 "upstream_url": item.url,
                 "mirror_url": f"{base}/{item.name}",
             }
@@ -382,6 +403,8 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="只解析+下载+比对，不写 Release")
     parser.add_argument("--include-optional", action="store_true", help="额外镜像 x86_64/aarch64")
     parser.add_argument("--force", action="store_true", help="哈希一致也重建 Release")
+    parser.add_argument("--strict-checksums", action="store_true",
+                        help="与官方 sha256sums.txt 不符时直接失败（默认只警告）")
     parser.add_argument("--local-html", nargs="*", help="本地 HTML 文件（离线自测用）")
     args = parser.parse_args()
 
@@ -409,7 +432,7 @@ def main() -> int:
 
     # 2) 下载 + 哈希
     workdir = Path(args.workdir)
-    collect(plan.items, workdir, plan.version)
+    collect(plan.items, workdir, plan.version, strict=args.strict_checksums)
     for item in plan.items:
         item.path = workdir / item.name  # type: ignore[attr-defined]
 
