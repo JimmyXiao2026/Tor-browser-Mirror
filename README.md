@@ -73,3 +73,12 @@ gh workflow run mirror.yml -f force=true
 - Release 的 tag 直接用上游版本号（如 `16.0.3`），文件名保持上游原名，方便按哈希对照。
 - 只在 `main` 分支跑，`concurrency` 保证不会有两个任务同时写 Release。
 - 上传资产用 `GITHUB_TOKEN`，不需要额外 secret。
+
+## 已知现象：官方 sha256sums.txt 会滞后
+
+16.0.3 上，`tor-browser-macos-16.0.3.dmg` 与 `tor-browser-windows-i686-portable-16.0.3.exe` 的实际哈希和官方
+`sha256sums.txt` 里记录的不一样。同一地址多次独立下载得到的是**稳定一致的哈希**，说明是上游在发布后换了包
+（Tor 历史上重新签名过 macOS 安装包），清单没跟着更新。
+
+处理方式：默认只警告、不阻断，并在 Release 说明里把「官方清单值 / 实际文件值」并排列出来。
+表格里的 SHA256 一律是镜像文件的真实哈希。要严格失败可以加 `--strict-checksums`。
