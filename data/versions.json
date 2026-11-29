@@ -23,6 +23,19 @@
       "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-linux-x86_64-16.0.3.tar.xz"
     },
     {
+      "key": "linux-aarch64",
+      "os": "linux",
+      "arch": "aarch64",
+      "label": "Linux aarch64 (tar.xz)",
+      "filename": "tor-browser-linux-aarch64-16.0.3.tar.xz",
+      "size": 140441072,
+      "sha256": "cb2727303a94cefb831d8bf4452eef9a5b71e3ec0e4d49d8b243c809fb29b070",
+      "official_sha256": "cb2727303a94cefb831d8bf4452eef9a5b71e3ec0e4d49d8b243c809fb29b070",
+      "checksum_match": true,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-linux-aarch64-16.0.3.tar.xz",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-linux-aarch64-16.0.3.tar.xz"
+    },
+    {
       "key": "macos",
       "os": "macos",
       "arch": "universal",
@@ -47,6 +60,19 @@
       "checksum_match": false,
       "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-windows-i686-portable-16.0.3.exe",
       "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-windows-i686-portable-16.0.3.exe"
+    },
+    {
+      "key": "windows-x86_64",
+      "os": "windows",
+      "arch": "x86_64",
+      "label": "Windows x86_64 portable (exe)",
+      "filename": "tor-browser-windows-x86_64-portable-16.0.3.exe",
+      "size": 126556864,
+      "sha256": "824eecb64bea43d9f312f375d8601563958493909ffd6c3f2372bcc13da5284a",
+      "official_sha256": "81cc8a0df44518c5e0a522e75cd5b7f8eb918a181313de8dcc554f558e0413f5",
+      "checksum_match": false,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-windows-x86_64-portable-16.0.3.exe",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-windows-x86_64-portable-16.0.3.exe"
     },
     {
       "key": "android-aarch64",
