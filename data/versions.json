@@ -1,0 +1,78 @@
+{
+  "version": "16.0.3",
+  "tag": "16.0.3",
+  "updated_at": "2026-11-29T13:21:05Z",
+  "release_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/tag/16.0.3",
+  "upstream": {
+    "desktop": "https://download.torproject.org/tor-browser-for-desktop/",
+    "android": "https://download.torproject.org/tor-browser-for-android/",
+    "dist": "https://dist.torproject.org/torbrowser/16.0.3/"
+  },
+  "files": [
+    {
+      "key": "linux-x86_64",
+      "os": "linux",
+      "arch": "x86_64",
+      "label": "Linux x86_64 (tar.xz)",
+      "filename": "tor-browser-linux-x86_64-16.0.3.tar.xz",
+      "size": 150304096,
+      "sha256": "b039d69954c941c3e36fb8139418acad9bc19c11018a9eb6cfcabb5a62fddabe",
+      "official_sha256": "b039d69954c941c3e36fb8139418acad9bc19c11018a9eb6cfcabb5a62fddabe",
+      "checksum_match": true,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-linux-x86_64-16.0.3.tar.xz",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-linux-x86_64-16.0.3.tar.xz"
+    },
+    {
+      "key": "macos",
+      "os": "macos",
+      "arch": "universal",
+      "label": "macOS (dmg)",
+      "filename": "tor-browser-macos-16.0.3.dmg",
+      "size": 191317691,
+      "sha256": "9655e0a29702e60653cbcf5c547858b0fbff95535471ef8d7aa94e6013619e05",
+      "official_sha256": "568494798ccb60775f6342d5061c368da26cc26306852055bcd23d6d4fac6a8a",
+      "checksum_match": false,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-macos-16.0.3.dmg",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-macos-16.0.3.dmg"
+    },
+    {
+      "key": "windows-i686",
+      "os": "windows",
+      "arch": "i686",
+      "label": "Windows i686 portable (exe)",
+      "filename": "tor-browser-windows-i686-portable-16.0.3.exe",
+      "size": 125445072,
+      "sha256": "fa0a463288b1332d4e627d17debdb94dd73adf79bd326ff9c467ea4840eca35b",
+      "official_sha256": "962c62736e6f5bef27dee3f4ad2f77ea43d1e0c98ee81a69b1fa22cf91c5d7c2",
+      "checksum_match": false,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-windows-i686-portable-16.0.3.exe",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-windows-i686-portable-16.0.3.exe"
+    },
+    {
+      "key": "android-aarch64",
+      "os": "android",
+      "arch": "aarch64",
+      "label": "Android aarch64 (apk)",
+      "filename": "tor-browser-android-aarch64-16.0.3.apk",
+      "size": 115571119,
+      "sha256": "1838fa64a4f4e64a1efab2e242f13d1fe949d14890bb9cb0efeeac7f66e6d4aa",
+      "official_sha256": "",
+      "checksum_match": false,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-android-aarch64-16.0.3.apk",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-android-aarch64-16.0.3.apk"
+    },
+    {
+      "key": "android-armv7",
+      "os": "android",
+      "arch": "armv7",
+      "label": "Android armv7 (apk)",
+      "filename": "tor-browser-android-armv7-16.0.3.apk",
+      "size": 114227665,
+      "sha256": "6f2bb04bd76f61248f28154d6772b7327700dfc6b095abef3ea6f6f2b2933c23",
+      "official_sha256": "",
+      "checksum_match": false,
+      "upstream_url": "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-android-armv7-16.0.3.apk",
+      "mirror_url": "https://github.com/JimmyXiao2026/Tor-browser-Mirror/releases/download/16.0.3/tor-browser-android-armv7-16.0.3.apk"
+    }
+  ]
+}
