@@ -31,7 +31,11 @@
     <nav class="nav-links" aria-label="页面导航">
       <a href="#downloads">下载</a>
       <a href="#verify">校验</a>
+      <a href="#support">支持</a>
       <a href="#about">关于</a>
+      <a class="ghost ghost-star" href="{{REPO_URL}}" rel="noopener" title="在 GitHub 上给这个镜像加个 Star">
+        <span aria-hidden="true">★</span> Star<span class="count" data-count="stars" hidden></span>
+      </a>
       <a class="ghost" href="{{REPO_URL}}" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
@@ -113,6 +117,36 @@
     </p>
   </section>
 
+  <section class="section support" id="support">
+    <div class="section-head">
+      <h2>支持这个镜像</h2>
+      <p>站点免费、无广告、不加任何跳转。如果它帮你省下了几次超时，下面两件事最实在。</p>
+    </div>
+    <div class="support-grid" data-repo="{{REPO}}">
+      <article class="support-card">
+        <div class="support-head">
+          <span class="support-ico" aria-hidden="true">★</span>
+          <h3>给个 Star</h3>
+        </div>
+        <p>Star 是最直接的鼓励：仓库热度越高，越容易被搜到，也就有更多人不用再挂着梯子等官方站。</p>
+        <p class="support-count"><b data-count="stars">—</b><span>人已 Star</span></p>
+        <a class="btn btn-quiet" href="{{REPO_URL}}" rel="noopener">去 GitHub 加 Star ★</a>
+      </article>
+      <article class="support-card">
+        <div class="support-head">
+          <span class="support-ico" aria-hidden="true">⑂</span>
+          <h3>Fork 一份</h3>
+        </div>
+        <p>Fork 之后只改 <code>config.ini</code>（时区、执行频率、要镜像的平台），再把 Pages 指到自己的 <code>page</code> 分支，就有一个自己的镜像站和 Release。</p>
+        <p class="support-count"><b data-count="forks">—</b><span>个 Fork</span></p>
+        <a class="btn btn-quiet" href="{{REPO_URL}}/fork" rel="noopener">Fork 本仓库 ↗</a>
+      </article>
+    </div>
+    <p class="support-hint">
+      不想动代码也没关系：把本站分享给需要的人，同样帮得上忙。
+    </p>
+  </section>
+
   <section class="section about" id="about">
     <div class="about-grid">
       <div>
@@ -155,6 +189,13 @@
       <span>Tor Browser 镜像 · {{VERSION}}</span>
     </div>
     <p>非官方镜像站 · 数据来自 torproject.org · 由 GitHub Actions 自动同步</p>
+    <p class="foot-links">
+      <a href="{{REPO_URL}}" rel="noopener">★ Star</a>
+      <span class="sep">·</span>
+      <a href="{{REPO_URL}}/fork" rel="noopener">⑂ Fork</a>
+      <span class="sep">·</span>
+      <a href="{{REPO_URL}}/issues" rel="noopener">反馈问题</a>
+    </p>
   </div>
 </footer>
 

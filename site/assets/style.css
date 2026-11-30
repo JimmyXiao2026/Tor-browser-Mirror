@@ -279,6 +279,48 @@ code {
   font-size: 13.5px; color: var(--muted);
 }
 
+/* ---------------------------------------------------------------- 支持 / Star / Fork */
+.support-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+}
+.support-card {
+  display: flex; flex-direction: column; align-items: flex-start;
+  border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+  padding: 24px 22px 22px; box-shadow: var(--shadow);
+}
+.support-card:first-child { border-color: var(--purple-soft); }
+.support-head { display: flex; align-items: center; gap: 12px; }
+.support-head h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+.support-ico {
+  display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto;
+  border-radius: 10px; background: var(--lilac); color: var(--purple-deep);
+  font-size: 18px; line-height: 1;
+}
+.support-card:first-child .support-ico { background: var(--lilac-2); }
+.support-card p { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+.support-count {
+  display: flex; align-items: baseline; gap: 8px; margin: 16px 0 0 !important;
+  font-size: 13px !important; color: var(--muted);
+}
+.support-count b {
+  font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums;
+  color: var(--purple-deep); letter-spacing: -.02em;
+}
+.support-card .btn { margin-top: auto; }
+.support-card p + .btn { margin-top: 18px; }
+.support-hint { margin: 18px 0 0; font-size: 13.5px; color: var(--muted); }
+
+/* 顶栏的 Star 按钮 */
+.ghost-star { display: inline-flex; align-items: center; gap: 6px; }
+.ghost-star .count {
+  font-size: 11px; font-weight: 600; color: var(--purple-deep);
+  background: var(--lilac); border-radius: 999px; padding: 1px 7px; font-variant-numeric: tabular-nums;
+}
+.foot-links { margin-top: 6px !important; }
+.foot-links a { color: #efe8f4; text-decoration: none; border-bottom: 1px solid rgba(239, 232, 244, .35); }
+.foot-links a:hover { color: #fff; border-bottom-color: #fff; }
+.foot-links .sep { margin: 0 7px; color: rgba(239, 232, 244, .5); }
+
 /* ---------------------------------------------------------------- 页脚 */
 .foot { margin-top: 56px; background: var(--purple-deep); color: #efe8f4; }
 .foot-inner {
@@ -295,11 +337,14 @@ code {
   .hero-art { display: none; }
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-grid { grid-template-columns: 1fr; gap: 24px; }
+  .support-grid { grid-template-columns: 1fr; }
   .nav-links { gap: 14px; font-size: 14px; }
   .brand-sub { display: none; }
 }
 @media (max-width: 560px) {
   .nav-links a:not(.ghost) { display: none; }
+  .nav-links { gap: 8px; }
+  .ghost-star .count { display: none; }
   .cards { grid-template-columns: 1fr; }
   .hash-table thead th:nth-child(2), .hash-table td:nth-child(2) { display: none; }
   .foot-inner { flex-direction: column; align-items: flex-start; }
