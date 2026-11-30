@@ -120,7 +120,13 @@
   }
 
   var statsHost = document.querySelector("[data-repo]");
-  if (statsHost && window.fetch) {
+  var bakedStats = window.__STATS || {};
+
+  if (statsHost && typeof bakedStats.stars === "number") {
+    // 构建时已经查好，直接用，省一次请求
+    setCount("stars", bakedStats.stars);
+    setCount("forks", bakedStats.forks);
+  } else if (statsHost && window.fetch) {
     fetch("https://api.github.com/repos/" + statsHost.getAttribute("data-repo"), {
       headers: { Accept: "application/vnd.github+json" }
     })

@@ -82,7 +82,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          python3 scripts/site.py --out "$RUNNER_TEMP/site-dist"
+          SITE_STATS=1 python3 scripts/site.py --out "$RUNNER_TEMP/site-dist"
           git clone --quiet --depth 1 --branch page \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
             "$RUNNER_TEMP/page"

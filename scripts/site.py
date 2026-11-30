@@ -10,7 +10,10 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -217,6 +220,35 @@ def render_mismatch(files: list[dict]) -> str:
     </div>"""
 
 
+def fetch_stats(repo: str) -> dict:
+    """取仓库的 star / fork 数，构建时烤进页面，免得全靠浏览器现拉。
+
+    只在 SITE_STATS=1 时联网（Action 里会开），本地跑测试不联网。
+    token 从 GITHUB_TOKEN / GH_TOKEN 读，没有也能查，只是可能被限流。
+    """
+    if os.environ.get("SITE_STATS") != "1":
+        return {}
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "tor-browser-mirror-site",
+    }
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(f"https://api.github.com/repos/{repo}", headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            info = json.load(response)
+    except (urllib.error.URLError, urllib.error.HTTPError, ValueError, OSError):
+        return {}
+    stats = {}
+    if isinstance(info.get("stargazers_count"), int):
+        stats["stars"] = info["stargazers_count"]
+    if isinstance(info.get("forks_count"), int):
+        stats["forks"] = info["forks_count"]
+    return stats
+
+
 def build(manifest_path: Path, out: Path) -> dict:
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     files = sort_files(data.get("files", []))
@@ -253,6 +285,7 @@ def build(manifest_path: Path, out: Path) -> dict:
         "CARDS": render_cards(files),
         "HASH_ROWS": render_hash_rows(files),
         "MISMATCH_BLOCK": render_mismatch(files),
+        "STATS_JSON": json.dumps(fetch_stats(repo), ensure_ascii=False),
     }
     for key, value in fields.items():
         template = template.replace("{{" + key + "}}", value)
