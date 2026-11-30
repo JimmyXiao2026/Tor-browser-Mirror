@@ -107,4 +107,27 @@
       }
     });
   });
+  // Star / Fork 数量：匿名调 GitHub API，被限流或断网就保持占位符，不影响其它功能
+  function setCount(kind, value) {
+    if (typeof value !== "number") return;
+    var text = value >= 1000 ? (value / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(value);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-count="' + kind + '"]'), function (el) {
+      el.textContent = text;
+      el.hidden = false;
+    });
+  }
+
+  var statsHost = document.querySelector("[data-repo]");
+  if (statsHost && window.fetch) {
+    fetch("https://api.github.com/repos/" + statsHost.getAttribute("data-repo"), {
+      headers: { Accept: "application/vnd.github+json" }
+    })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (info) {
+        if (!info) return;
+        setCount("stars", info.stargazers_count);
+        setCount("forks", info.forks_count);
+      })
+      .catch(function () { /* 忽略：只是少了数字 */ });
+  }
 })();
