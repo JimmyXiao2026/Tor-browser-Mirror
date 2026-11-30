@@ -95,6 +95,8 @@ https://dist.torproject.org/torbrowser/16.0.3/tor-browser-linux-x86_64-16.0.3.ta
 所有下载按钮都指向本仓库 Release 的真实直链，不经过第三方跳转。
 
 - 页面由 `scripts/site.py` 读 `data/versions.json` 生成，模板在 `site/template.html`，样式脚本在 `site/assets/`；
+- 点「下载」不会直接跳走，而是弹一个悬浮窗显示大小和 SHA256；**触屏设备**可以选择「加速下载」（前缀
+  `https://fastgit.cc/`）或 GitHub 直链，桌面端直接给直链。两种情况文件相同，哈希一致；
 - 每次同步结束后，workflow 会把生成的 `index.html`、`assets/`、`data/versions.json`、`.nojekyll`
   推到 `page` 分支（只覆盖这几项，不动分支里的其它文件；内容无变化就跳过）；
 - 本地想看效果：`python3 scripts/site.py --out site-dist`，再打开 `site-dist/index.html`；

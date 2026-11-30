@@ -150,7 +150,9 @@ def render_cards(files: list[dict]) -> str:
         <span>{size}</span>
         <button class="copy" type="button" data-copy="{digest}" title="复制 SHA256">SHA256 ⧉</button>
       </div>
-      <a class="btn" href="{href}" rel="noopener">下载 <span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="btn" href="{href}" rel="noopener"
+         data-download data-name="{name}" data-size="{size}" data-hash="{digest}"
+         data-url="{href}" data-upstream="{upstream}">下载 <span class="arrow" aria-hidden="true">↓</span></a>
       <div class="links">
         <a href="{href}" rel="noopener">Release 直链</a><span aria-hidden="true">·</span>
         <a href="{upstream}" rel="noopener">上游原文件 ↗</a>
@@ -286,6 +288,7 @@ def build(manifest_path: Path, out: Path) -> dict:
         "HASH_ROWS": render_hash_rows(files),
         "MISMATCH_BLOCK": render_mismatch(files),
         "STATS_JSON": json.dumps(fetch_stats(repo), ensure_ascii=False),
+        "RELEASE_JSON": json.dumps(release_url, ensure_ascii=False),
     }
     for key, value in fields.items():
         template = template.replace("{{" + key + "}}", value)

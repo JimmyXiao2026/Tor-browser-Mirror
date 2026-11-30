@@ -322,6 +322,61 @@ code {
 .foot-links a:hover { color: #fff; border-bottom-color: #fff; }
 .foot-links .sep { margin: 0 7px; color: rgba(239, 232, 244, .5); }
 
+/* ---------------------------------------------------------------- 下载悬浮窗 */
+body.modal-open { overflow: hidden; }
+.dl-modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; }
+.dl-backdrop {
+  position: absolute; inset: 0; background: rgba(26, 22, 29, .46);
+  backdrop-filter: blur(3px); animation: dl-fade .18s ease-out;
+}
+.dl-panel {
+  position: relative; width: min(100%, 460px); max-height: calc(100vh - 40px);
+  overflow-y: auto; background: #fff; border-radius: 18px;
+  border: 1px solid var(--line); box-shadow: 0 30px 70px -24px rgba(30, 16, 40, .55);
+  padding: 26px 26px 22px; animation: dl-rise .22s cubic-bezier(.2, .8, .2, 1);
+}
+.dl-close {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+  border: 0; border-radius: 50%; background: var(--lilac); color: var(--muted);
+  font-size: 18px; line-height: 1; cursor: pointer;
+}
+.dl-close:hover { background: var(--lilac-2); color: var(--purple-deep); }
+.dl-eyebrow {
+  margin: 0 0 10px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--purple); font-weight: 600;
+}
+.dl-dot { margin: 0 6px; opacity: .5; }
+.dl-panel h3 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.dl-file {
+  margin: 12px 0 0; font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+  word-break: break-all; line-height: 1.5;
+}
+.dl-meta {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  margin: 16px 0 0; padding: 14px 16px; background: var(--lilac); border-radius: 12px;
+}
+.dl-meta dt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dl-meta dd {
+  margin: 3px 0 0; font-size: 12px; font-family: var(--mono);
+  color: var(--purple-deep); word-break: break-all;
+}
+.dl-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.dl-actions .btn { width: 100%; }
+.dl-actions .btn small { font-size: 11px; font-weight: 500; opacity: .75; margin-left: 2px; }
+.dl-note { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.dl-links {
+  margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.dl-links .sep, .dl-links span { opacity: .55; }
+.dl-copy {
+  font: inherit; font-size: 12.5px; color: var(--purple); background: none;
+  border: 0; padding: 0; cursor: pointer; text-decoration: underline;
+  text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+@keyframes dl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dl-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
 /* ---------------------------------------------------------------- 页脚 */
 .foot { margin-top: 56px; background: var(--purple-deep); color: #efe8f4; }
 .foot-inner {
@@ -349,9 +404,15 @@ code {
   .cards { grid-template-columns: 1fr; }
   .hash-table thead th:nth-child(2), .hash-table td:nth-child(2) { display: none; }
   .foot-inner { flex-direction: column; align-items: flex-start; }
+  .dl-modal { padding: 0; place-items: end center; }
+  .dl-panel {
+    width: 100%; max-height: 86vh; border-radius: 18px 18px 0 0;
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  .dl-actions .btn { padding: 14px 18px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .card, .btn { transition: none; }
+  .dl-panel, .dl-backdrop { animation: none; }
 }

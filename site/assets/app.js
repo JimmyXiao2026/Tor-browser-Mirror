@@ -76,6 +76,117 @@
     jump.textContent = "下载 " + OS_LABEL[guess.os] + " 版";
   }
 
+  // ---------------------------------------------------------------- 下载悬浮窗
+  var FAST_PREFIX = "https://fastgit.cc/";
+  var modal = document.getElementById("dl-modal");
+
+  if (modal) {
+    // 触屏判定：必须真的支持触摸事件，再结合指针粗细
+    // （Windows 桌面/无头浏览器有时也会报 maxTouchPoints > 0，单看它会误判）
+    var hasTouchEvents = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+    var coarsePointer =
+      !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var isTouch = hasTouchEvents && coarsePointer;
+    var touchActions = document.getElementById("dl-touch-actions");
+    var plainActions = document.getElementById("dl-plain-actions");
+    var lastFocus = null;
+    var currentUrl = "";
+
+    if (isTouch) {
+      touchActions.removeAttribute("hidden");
+      plainActions.setAttribute("hidden", "");
+      document.getElementById("dl-title").textContent = "选择下载方式";
+    } else {
+      document.getElementById("dl-title").textContent = "准备下载";
+      document.getElementById("dl-note").textContent =
+        "直连本仓库 Release，不经过任何中转。想看 SHA256 就关掉这个窗口后在「校验下载」里复制。";
+    }
+
+    function openModal(info) {
+      lastFocus = document.activeElement;
+      currentUrl = info.url || "";
+      document.getElementById("dl-file").textContent = info.name || "";
+      document.getElementById("dl-size").textContent = info.size || "—";
+      document.getElementById("dl-hash").textContent = info.hash || "—";
+      var fast = document.getElementById("dl-fast");
+      var direct = document.getElementById("dl-direct");
+      var plain = document.getElementById("dl-plain");
+      var release = document.getElementById("dl-release");
+      var upstream = document.getElementById("dl-upstream");
+      fast.setAttribute("href", FAST_PREFIX + currentUrl);
+      direct.setAttribute("href", currentUrl);
+      plain.setAttribute("href", currentUrl);
+      release.setAttribute("href", info.page || currentUrl);
+      upstream.setAttribute("href", info.upstream || currentUrl);
+      modal.removeAttribute("hidden");
+      document.body.classList.add("modal-open");
+      setTimeout(function () {
+        var focusTarget = isTouch ? fast : plain;
+        if (focusTarget) focusTarget.focus({ preventScroll: true });
+      }, 40);
+    }
+
+    function closeModal() {
+      modal.setAttribute("hidden", "");
+      document.body.classList.remove("modal-open");
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-download]"), function (link) {
+      link.addEventListener("click", function (event) {
+        // 触屏和鼠标都先弹窗；没有 JS 时这个 <a> 本身就是直链
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        openModal({
+          url: link.getAttribute("data-url"),
+          name: link.getAttribute("data-name"),
+          size: link.getAttribute("data-size"),
+          hash: link.getAttribute("data-hash"),
+          upstream: link.getAttribute("data-upstream"),
+          page: window.__RELEASE || ""
+        });
+      });
+    });
+
+    // 首屏的「下载 X 版」也走同一个悬浮窗
+    if (jump) {
+      jump.addEventListener("click", function (event) {
+        var card = document.querySelector(".card.is-recommended .btn") || recommended;
+        if (!card) return;
+        event.preventDefault();
+        openModal({
+          url: card.getAttribute("data-url") || card.getAttribute("href"),
+          name: card.getAttribute("data-name"),
+          size: card.getAttribute("data-size"),
+          hash: card.getAttribute("data-hash"),
+          upstream: card.getAttribute("data-upstream"),
+          page: window.__RELEASE || ""
+        });
+      });
+    }
+
+    Array.prototype.forEach.call(modal.querySelectorAll("[data-close]"), function (el) {
+      el.addEventListener("click", closeModal);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !modal.hasAttribute("hidden")) closeModal();
+    });
+
+    var copyButton = document.getElementById("dl-copy");
+    if (copyButton) {
+      copyButton.addEventListener("click", function () {
+        var done = function () {
+          copyButton.textContent = "已复制";
+          setTimeout(function () { copyButton.textContent = "复制直链"; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(currentUrl).then(done, function () {});
+        }
+      });
+    }
+  }
+
   // 复制哈希
   Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
     button.addEventListener("click", function () {
