@@ -114,6 +114,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-count="' + kind + '"]'), function (el) {
       el.textContent = text;
       el.hidden = false;
+      var row = el.closest ? el.closest(".support-count") : null;
+      if (row) row.hidden = false;
     });
   }
 
