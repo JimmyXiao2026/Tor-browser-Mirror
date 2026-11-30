@@ -83,24 +83,8 @@
   if (modal) {
     // 触屏判定：必须真的支持触摸事件，再结合指针粗细
     // （Windows 桌面/无头浏览器有时也会报 maxTouchPoints > 0，单看它会误判）
-    var hasTouchEvents = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-    var coarsePointer =
-      !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    var isTouch = hasTouchEvents && coarsePointer;
-    var touchActions = document.getElementById("dl-touch-actions");
-    var plainActions = document.getElementById("dl-plain-actions");
     var lastFocus = null;
     var currentUrl = "";
-
-    if (isTouch) {
-      touchActions.removeAttribute("hidden");
-      plainActions.setAttribute("hidden", "");
-      document.getElementById("dl-title").textContent = "选择下载方式";
-    } else {
-      document.getElementById("dl-title").textContent = "准备下载";
-      document.getElementById("dl-note").textContent =
-        "直连本仓库 Release，不经过任何中转。想看 SHA256 就关掉这个窗口后在「校验下载」里复制。";
-    }
 
     function openModal(info) {
       lastFocus = document.activeElement;
@@ -110,19 +94,16 @@
       document.getElementById("dl-hash").textContent = info.hash || "—";
       var fast = document.getElementById("dl-fast");
       var direct = document.getElementById("dl-direct");
-      var plain = document.getElementById("dl-plain");
       var release = document.getElementById("dl-release");
       var upstream = document.getElementById("dl-upstream");
       fast.setAttribute("href", FAST_PREFIX + currentUrl);
       direct.setAttribute("href", currentUrl);
-      plain.setAttribute("href", currentUrl);
       release.setAttribute("href", info.page || currentUrl);
       upstream.setAttribute("href", info.upstream || currentUrl);
       modal.removeAttribute("hidden");
       document.body.classList.add("modal-open");
       setTimeout(function () {
-        var focusTarget = isTouch ? fast : plain;
-        if (focusTarget) focusTarget.focus({ preventScroll: true });
+        if (fast) fast.focus({ preventScroll: true });
       }, 40);
     }
 
@@ -134,7 +115,7 @@
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-download]"), function (link) {
       link.addEventListener("click", function (event) {
-        // 触屏和鼠标都先弹窗；没有 JS 时这个 <a> 本身就是直链
+        // 统一先弹窗选「加速 / 直链」；没有 JS 时这个 <a> 本身就是直链
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
         event.preventDefault();
         openModal({
